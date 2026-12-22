@@ -1,0 +1,4 @@
+# UI image only: no torch, no agent code. The UI talks to the API over HTTP.
+streamlit==1.65.0
+httpx==0.28.1
+pandas==2.3.3

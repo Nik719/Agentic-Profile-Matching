@@ -1,0 +1,16 @@
+# Build context for api/Dockerfile (the repo root). The Dockerfile copies explicit paths; this
+# keeps secrets, local state and bulk out of the context entirely.
+.git
+.venv
+.env
+.env.*
+!.env.example
+chroma_db
+eval/.cache
+eval/drafts
+tests
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.vscode

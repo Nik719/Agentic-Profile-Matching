@@ -1,0 +1,7 @@
+# Runtime dependencies plus test and lint tools.
+-r requirements.txt
+pytest==9.2.0
+ruff==0.17.6
+# Imported by tests (tests/test_llm_calls.py) and by fastapi.testclient (starlette 1.7 imports
+# httpx2 first). openai only requires httpx2>=2.7,<3, so pin the version the tests run with.
+httpx2==2.10.0

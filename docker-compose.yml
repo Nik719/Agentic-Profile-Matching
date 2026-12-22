@@ -1,0 +1,47 @@
+# API + Streamlit UI. Copy .env.example to .env and fill it in first; nothing secret lives here.
+#   docker compose up -d --build
+# Host ports come from API_PORT / UI_PORT in .env (defaults 8000 / 8501) and are bound to
+# 127.0.0.1 only. The containers always listen on 8000 / 8501 internally.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: agentic-profile-matching-api
+    env_file:
+      - path: .env
+        required: true
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - chroma_db:/app/chroma_db
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 180s   # the first start embeds all resumes before uvicorn starts
+    restart: unless-stopped
+
+  ui:
+    build: ui
+    image: agentic-profile-matching-ui
+    # Only what the UI needs: not env_file, so the LLM and Cohere keys stay out of this container.
+    environment:
+      API_URL: http://api:8000
+      API_KEY: ${API_KEY:?API_KEY must be set in .env}
+    ports:
+      - "127.0.0.1:${UI_PORT:-8501}:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  chroma_db:
