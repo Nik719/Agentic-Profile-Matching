@@ -22,3 +22,6 @@ baseline.json
 .pytest_cache/
 .ruff_cache/
 .vscode/
+
+# Local Python 3.10 that .venv is built on
+.python310/
